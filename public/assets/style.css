@@ -1594,6 +1594,11 @@ input[type="datetime-local"] {
   font-size: 0.9rem;
 }
 
+.check-hint {
+  max-width: 58ch;
+  margin: -2px 0 0 28px;
+}
+
 .form-actions {
   display: flex;
   flex-wrap: wrap;

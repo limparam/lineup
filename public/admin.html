@@ -7,7 +7,7 @@
   <title>Админка — LineUP</title>
   <meta name="theme-color" content="#06070a">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/style.css?v=38">
+  <link rel="stylesheet" href="/assets/style.css?v=39">
 </head>
 <body>
   <header class="adminbar">
@@ -168,6 +168,12 @@
               <input id="f-lineup-visible" type="checkbox">
               <span>Показывать лайнап на сайте</span>
             </label>
+            <span class="field__hint check-hint">
+              Включено — на сайте появится расписание с временем (если сеты
+              добавлены), а текстовый анонс залов скроется. Если ниже указана
+              дата, расписание откроется в этот момент; без даты — сразу после
+              сохранения.
+            </span>
 
             <div class="field">
               <label for="f-lineup-filter">Кого показывать в расписании</label>
@@ -190,8 +196,8 @@
                      placeholder="ДД.ММ.ГГГГ ЧЧ:ММ">
               <span class="field__hint">
                 Формат: ДД.ММ.ГГГГ ЧЧ:ММ, 24 часа. Пока дата не наступила,
-                зрители видят только анонс без залов и артистов.
-                Галочка «Показывать лайнап» должна быть включена. Снимите её, чтобы
+                зрители видят текстовый анонс залов без времени. Галочка
+                «Показывать лайнап» должна быть включена. Снимите её, чтобы
                 скрыть расписание полностью.
               </span>
             </div>
