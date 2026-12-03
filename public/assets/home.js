@@ -9,7 +9,7 @@ import {
   renderEventRow,
   setServerNow,
   startClock,
-} from "./common.js?v=20";
+} from "./common.js?v=22";
 
 const featuredHost = document.getElementById("featured");
 const section = document.getElementById("afisha");

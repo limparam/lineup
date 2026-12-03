@@ -6,7 +6,7 @@ import {
   renderEvent,
   setServerNow,
   startClock,
-} from "./common.js?v=20";
+} from "./common.js?v=22";
 
 const host = document.getElementById("event");
 const slug = decodeURIComponent(

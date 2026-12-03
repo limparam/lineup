@@ -1973,6 +1973,64 @@ class LineUPTestCase(unittest.TestCase):
         status, _, _ = self.client.get("/api/tv/AAAAAAAAAAAAAAAAAAAA")
         self.assertEqual(status, 404)
 
+    def test_hall_lineup_announcement_is_public_only_while_hidden(self):
+        event = self.create_event(title="POSTER NIGHT")
+        status, _, data = self.client.post(
+            f"/api/admin/events/{event['id']}/halls",
+            {"name": "Main Stage",
+             "announcement": "NOVA\nDJ VECTOR\nMIRA B2B SOL"},
+            csrf=self.client.csrf)
+        self.assertEqual(status, 201, data)
+        hall = data["hall"]
+        self.assertEqual(hall["announcement"], "NOVA\nDJ VECTOR\nMIRA B2B SOL")
+        self.add_perf(
+            hall["id"], "NOVA",
+            "2027-11-04T21:00", "2027-11-04T23:00")
+
+        status, _, _ = self.client.patch(
+            f"/api/admin/events/{event['id']}",
+            {"lineupVisible": False}, csrf=self.client.csrf)
+        self.assertEqual(status, 200)
+
+        status, _, data = self.client.get(
+            f"/api/public/events/{event['slug']}")
+        self.assertEqual(status, 200, data)
+        public_event = data["event"]
+        self.assertFalse(public_event["lineupVisible"])
+        self.assertEqual(public_event["halls"][0]["name"], "Main Stage")
+        self.assertEqual(
+            public_event["halls"][0]["announcement"],
+            "NOVA\nDJ VECTOR\nMIRA B2B SOL")
+        self.assertEqual(public_event["halls"][0]["performances"], [])
+        self.assertNotIn("startsAt", public_event["halls"][0])
+
+        status, _, data = self.client.get(
+            f"/api/admin/events/{event['id']}")
+        self.assertEqual(status, 200, data)
+        self.assertEqual(
+            data["event"]["halls"][0]["announcement"],
+            "NOVA\nDJ VECTOR\nMIRA B2B SOL")
+
+        status, _, data = self.client.patch(
+            f"/api/admin/halls/{hall['id']}",
+            {"name": "Main Stage", "announcement": "NOVA\nSOL"},
+            csrf=self.client.csrf)
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["hall"]["announcement"], "NOVA\nSOL")
+
+        status, _, _ = self.client.patch(
+            f"/api/admin/events/{event['id']}",
+            {"lineupVisible": True}, csrf=self.client.csrf)
+        self.assertEqual(status, 200)
+
+        status, _, data = self.client.get(
+            f"/api/public/events/{event['slug']}")
+        self.assertEqual(status, 200, data)
+        public_event = data["event"]
+        self.assertTrue(public_event["lineupVisible"])
+        self.assertEqual(len(public_event["halls"][0]["performances"]), 1)
+        self.assertNotIn("announcement", public_event["halls"][0])
+
     def test_guest_list_validation_and_public_visibility(self):
         event = self.create_event(title="GUEST VALIDATION")
         status, _, data = self.client.post(

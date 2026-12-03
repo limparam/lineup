@@ -310,11 +310,47 @@ export function renderEventRow(event, now = nowMs()) {
 }
 
 /**
+ * Афиша из текстовых анонсов залов. Пока расписание закрыто, показываем
+ * только имена — без времени, прогресса и порядка сетов.
+ */
+function renderLineupPoster(halls) {
+  const collator = new Intl.Collator("ru", { sensitivity: "base" });
+  const items = [];
+  for (const hall of halls || []) {
+    const artists = String(hall.announcement || "")
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .sort((a, b) => collator.compare(a, b));
+    if (artists.length) items.push({ name: hall.name, artists });
+  }
+  if (!items.length) return null;
+  return el(
+    "div",
+    { class: "lineup-poster" },
+    items.map((hall) =>
+      el("article", { class: "lineup-poster__hall" }, [
+        el("h3", { class: "lineup-poster__name", text: hall.name }),
+        el(
+          "div",
+          { class: "lineup-poster__artists" },
+          hall.artists.map((artist) =>
+            el("span", { class: "lineup-poster__artist", text: artist }),
+          ),
+        ),
+      ]),
+    ),
+  );
+}
+
+/**
  * Рисует мероприятие (hero + расписание) и возвращает контроллер с update(now).
  */
 export function renderEvent(host, event, { title } = {}) {
   const tz = event.timezone;
   const lineupVisible = event.lineupVisible !== false;
+  const hasLineupAnnouncement = (event.halls || [])
+    .some((hall) => String(hall.announcement || "").trim());
   clear(host);
 
   const eyebrowPill = el("span", { class: "pill" });
@@ -610,12 +646,13 @@ export function renderEvent(host, event, { title } = {}) {
   ]);
 
   if (!lineupVisible) {
+    const poster = renderLineupPoster(event.halls);
     clear(schedule).append(
       el("div", { class: "schedule__head" }, [
-        el("h2", { class: "section-title", text: "Расписание" }),
+        el("h2", { class: "section-title", text: "Лайнап" }),
         el("span", { class: "tag tag--announce", text: "анонс" }),
       ]),
-      el("div", { class: "announce" }, [
+      poster || el("div", { class: "announce" }, [
         el("h3", { class: "announce__title", text: "Лайнап скоро объявят" }),
         el("p", {
           class: "announce__text",
@@ -702,7 +739,9 @@ export function renderEvent(host, event, { title } = {}) {
       chips.push(
         el("span", {
           class: "live-chip live-chip--muted",
-          text: "Лайнап ещё не объявлен",
+          text: hasLineupAnnouncement
+            ? "Состав объявлен"
+            : "Лайнап ещё не объявлен",
         }),
       );
     } else if (chips.length === 0) {

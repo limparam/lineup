@@ -1367,6 +1367,68 @@ ol {
   font-size: 0.86rem;
 }
 
+/* текстовый анонс лайнапа, пока расписание закрыто */
+
+.lineup-poster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.lineup-poster__hall {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 100% 0%, var(--accent-08), transparent 48%),
+    rgba(255, 255, 255, 0.015);
+}
+
+.lineup-poster__hall::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), transparent 78%);
+  content: "";
+}
+
+.lineup-poster__name {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.lineup-poster__artists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px 24px;
+  margin-top: 18px;
+}
+
+.lineup-poster__artist {
+  color: var(--text);
+  font-size: clamp(1.05rem, 2vw, 1.75rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+@media (max-width: 620px) {
+  .lineup-poster {
+    grid-template-columns: 1fr;
+  }
+
+  .lineup-poster__artists {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
 /* panels and forms */
 
 .admin-grid {
@@ -1676,6 +1738,22 @@ input[type="datetime-local"] {
   font-family: var(--mono);
 }
 
+.hall-editor__announcement {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hall-editor__announcement textarea {
+  min-height: 84px;
+  font-size: 0.84rem;
+}
+
+.hall-editor__announcement .field__hint {
+  margin: 0;
+}
+
 /* обмен артистов */
 
 .swap-bar {
@@ -1817,6 +1895,12 @@ input[type="datetime-local"] {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   margin-top: 14px;
+}
+
+.add-hall--announcement textarea {
+  grid-column: 1 / -1;
+  min-height: 86px;
+  font-size: 0.84rem;
 }
 
 /* оформление сайта */

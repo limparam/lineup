@@ -664,11 +664,12 @@ def _event_json(conn, row, *, admin: bool = False) -> dict:
 
     hall_items = []
     total = 0
-    if show_lineup:
-        halls = conn.execute(
-            "SELECT * FROM halls WHERE event_id = ? ORDER BY position, id", (row["id"],)
-        ).fetchall()
-        for hall in halls:
+    halls = conn.execute(
+        "SELECT * FROM halls WHERE event_id = ? ORDER BY position, id",
+        (row["id"],),
+    ).fetchall()
+    for hall in halls:
+        if show_lineup:
             perfs = conn.execute(
                 "SELECT * FROM performances WHERE hall_id = ? ORDER BY starts_at, id",
                 (hall["id"],),
@@ -678,12 +679,27 @@ def _event_json(conn, row, *, admin: bool = False) -> dict:
                 perf_items = [_perf_admin_json(p, row["timezone"]) for p in perfs]
             else:
                 perf_items = [_perf_json(p) for p in perfs]
-            hall_items.append({
+            item = {
                 "id": hall["id"],
                 "name": hall["name"],
                 "position": hall["position"],
                 "performances": perf_items,
-            })
+            }
+            if admin:
+                item["announcement"] = hall["lineup_announcement"]
+        else:
+            # Пока расписание закрыто, публично отдаём только текстовый
+            # анонс зала. Времени и составов сетов здесь нет.
+            if not (hall["lineup_announcement"] or "").strip():
+                continue
+            item = {
+                "id": hall["id"],
+                "name": hall["name"],
+                "position": hall["position"],
+                "performances": [],
+                "announcement": hall["lineup_announcement"],
+            }
+        hall_items.append(item)
 
     link_rows = conn.execute(
         "SELECT id, title, url FROM event_links WHERE event_id = ? ORDER BY position, id",
@@ -4666,6 +4682,8 @@ def api_admin_hall_create(req, event_id):
     session = _require_admin(req)
     data = req.json()
     name = _str_field(data, "name", "название зала", maxlen=60)
+    announcement = _str_field(
+        data, "announcement", "анонс лайнапа", maxlen=5000, required=False)
     conn = db.connect()
     try:
         event = _admin_event_row(conn, session, int(event_id))
@@ -4674,8 +4692,9 @@ def api_admin_hall_create(req, event_id):
             (event["id"],),
         ).fetchone()[0]
         cur = conn.execute(
-            "INSERT INTO halls (event_id, name, position) VALUES (?, ?, ?)",
-            (event["id"], name, position),
+            "INSERT INTO halls (event_id, name, lineup_announcement, position) "
+            "VALUES (?, ?, ?, ?)",
+            (event["id"], name, announcement, position),
         )
         hall_id = int(cur.lastrowid)
         _audit(conn, session, "hall.create", entity="hall", entity_id=hall_id,
@@ -4685,6 +4704,7 @@ def api_admin_hall_create(req, event_id):
                  hall_id, name, event["id"])
         return json_response({
             "hall": {"id": hall_id, "name": name,
+                     "announcement": announcement,
                      "position": position, "performances": []}
         }, 201)
     finally:
@@ -4702,11 +4722,19 @@ def api_admin_hall_update(req, hall_id):
         old_name = hall["name"]
         name = _str_field(data, "name", "название зала", maxlen=60,
                           current=old_name)
-        conn.execute("UPDATE halls SET name = ? WHERE id = ?", (name, hall["id"]))
+        announcement = _str_field(
+            data, "announcement", "анонс лайнапа", maxlen=5000,
+            required=False, current=hall["lineup_announcement"])
+        conn.execute(
+            "UPDATE halls SET name = ?, lineup_announcement = ? WHERE id = ?",
+            (name, announcement, hall["id"]))
         _audit(conn, session, "hall.update", entity="hall", entity_id=hall["id"],
                event_id=event["id"], detail=f"{event['title']} · {old_name} → {name}")
         conn.commit()
-        return json_response({"hall": {"id": hall["id"], "name": name}})
+        return json_response({
+            "hall": {"id": hall["id"], "name": name,
+                     "announcement": announcement},
+        })
     finally:
         conn.close()
 

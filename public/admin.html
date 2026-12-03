@@ -7,7 +7,7 @@
   <title>Админка — LineUP</title>
   <meta name="theme-color" content="#06070a">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/style.css?v=34">
+  <link rel="stylesheet" href="/assets/style.css?v=37">
 </head>
 <body>
   <header class="adminbar">
@@ -227,11 +227,22 @@
 
           <div id="halls"></div>
 
-          <form class="add-hall" id="add-hall-form" novalidate>
+          <form class="add-hall add-hall--announcement" id="add-hall-form" novalidate>
             <input type="text" id="hall-name-input" maxlength="60"
                    placeholder="Название зала, например «Зал 2»" required>
             <button class="btn" type="submit">+ Добавить зал</button>
+            <textarea id="hall-announcement-input" maxlength="5000" rows="3"
+                      placeholder="Анонс лайнапа — каждый артист с новой строки:&#10;NOVA&#10;DJ VECTOR&#10;MIRA B2B SOL"></textarea>
           </form>
+
+          <p class="field__hint mt-md">
+            <b>Анонс лайнапа.</b> Каждая строка — отдельный артист. Пока лайнап
+            не опубликован, список показывается на сайте как афиша без времени.
+            После открытия расписания текст скрывается. Время сюда писать не
+            нужно. Маркеры <b>(VS)</b>, <b>(B2B)</b>, <b>(F2F)</b>, <b>(&amp;)</b>
+            и <b>(AND)</b> в этом поле не обрабатываются: текст выводится как
+            есть, без разделения на отдельных артистов.
+          </p>
 
           <p class="field__hint mt-md">
             У каждого сета обязательны начало и конец. Пересечения по времени
@@ -968,6 +979,6 @@
   <datalist id="performers-list"></datalist>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/assets/admin.js?v=52"></script>
+  <script type="module" src="/assets/admin.js?v=54"></script>
 </body>
 </html>

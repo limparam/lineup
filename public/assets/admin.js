@@ -2202,6 +2202,14 @@ function hallEditor(hall) {
     value: hall.name,
     attrs: { "aria-label": "Название зала" },
   });
+  const announcementInput = el("textarea", {
+    class: "hall-editor__announcement",
+    maxlength: "5000",
+    rows: "3",
+    placeholder: "NOVA\nDJ VECTOR\nMIRA B2B SOL",
+    text: hall.announcement || "",
+    attrs: { "aria-label": "Анонс лайнапа без времени" },
+  });
   const saveName = el("button", {
     class: "btn btn--sm",
     type: "button",
@@ -2214,10 +2222,17 @@ function hallEditor(hall) {
       }
       setBusy(saveName, true);
       try {
-        await request(`/api/admin/halls/${hall.id}`, { method: "PATCH", body: { name } });
+        const data = await request(`/api/admin/halls/${hall.id}`, {
+          method: "PATCH",
+          body: {
+            name,
+            announcement: announcementInput.value.trim(),
+          },
+        });
         hall.name = name;
+        hall.announcement = data.hall.announcement || "";
         renderHalls();
-        toast("Название зала сохранено");
+        toast("Зал сохранён");
       } catch (error) {
         toast(error.message, "error");
       } finally {
@@ -2278,6 +2293,18 @@ function hallEditor(hall) {
       saveName,
       remove,
       el("span", { class: "hall-editor__count", text: countLabel }),
+    ]),
+    el("label", { class: "field hall-editor__announcement" }, [
+      el("span", { text: "Анонс лайнапа (без времени)" }),
+      announcementInput,
+      el("span", {
+        class: "field__hint",
+        text: "Каждая строка — отдельный артист. Пока лайнап не опубликован, "
+          + "список показывается на сайте как афиша. После открытия "
+          + "расписания текст скрывается. Время здесь не указывается. "
+          + "Маркеры (VS), (B2B), (F2F), (&) и (AND) не обрабатываются: "
+          + "текст выводится как есть, без разделения на артистов.",
+      }),
     ]),
     list,
     createPerfAddForm(hall),
@@ -3550,6 +3577,7 @@ addHallForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!current) return;
   const input = $("hall-name-input");
+  const announcementInput = $("hall-announcement-input");
   const name = input.value.trim();
   if (!name) {
     toast("Укажите название зала", "error");
@@ -3561,10 +3589,11 @@ addHallForm.addEventListener("submit", async (event) => {
   try {
     const data = await request(`/api/admin/events/${current.id}/halls`, {
       method: "POST",
-      body: { name },
+      body: { name, announcement: announcementInput.value.trim() },
     });
     current.halls.push(data.hall);
     input.value = "";
+    announcementInput.value = "";
     renderHalls();
     toast("Зал добавлен");
   } catch (error) {

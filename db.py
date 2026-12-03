@@ -71,6 +71,7 @@ CREATE TABLE IF NOT EXISTS halls (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
     name     TEXT NOT NULL,
+    lineup_announcement TEXT NOT NULL DEFAULT '',
     position INTEGER NOT NULL DEFAULT 0
 );
 
@@ -374,6 +375,16 @@ def _migrate(conn: sqlite3.Connection) -> None:
     if "registration_link_id" not in guest_columns:
         conn.execute(
             "ALTER TABLE guests ADD COLUMN registration_link_id INTEGER"
+        )
+
+    # Текстовый анонс лайнапа у зала, пока расписание ещё не опубликовано.
+    hall_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(halls)")
+    }
+    if "lineup_announcement" not in hall_columns:
+        conn.execute(
+            "ALTER TABLE halls ADD COLUMN "
+            "lineup_announcement TEXT NOT NULL DEFAULT ''"
         )
 
     # Срок ссылки саморегистрации: относительный или абсолютный.
